@@ -13,8 +13,11 @@
  *    src/app/(site)/sms-terms) -- still pending legal review before cutover.
  *    `/new-page-1`/`/new-page-2` need no redirect (see the map).
  *
- * 2. Host-scoped rules for the retired domains (agency.aliasDomains). A
- *    request on an old host goes to the new primary host in ONE hop:
+ * 2. Host-scoped rules for the Squarespace-era domains (agency.aliasDomains).
+ *    These do nothing while those domains still point at Squarespace; they
+ *    take effect only after cutover, when the domains are pointed at this
+ *    project. A request on an old host then goes to the new primary host in
+ *    ONE hop:
  *    specific old paths land directly on their final new path (not "new host
  *    + old path, then a second redirect"), and anything else keeps its path.
  *    Scoped by `has: host`, so localhost, the Vercel preview URL, and the
