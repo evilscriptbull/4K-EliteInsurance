@@ -14,7 +14,7 @@ describe("siteUrl", () => {
   });
 
   it("falls back to https + the agency's primary domain when unset", () => {
-    expect(siteUrl()).toBe("https://eliteinsuranceknoxville.com");
+    expect(siteUrl()).toBe("https://eliteinsurancegroupusa.com");
   });
 
   it("prefers NEXT_PUBLIC_SITE_URL when set", () => {

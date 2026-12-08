@@ -15,6 +15,7 @@ beforeEach(() => {
   getPublishedPostIndexMock.mockReset();
   getPublishedPostIndexMock.mockResolvedValue([]);
   process.env.NEXT_PUBLIC_SITE_URL = "https://example.test";
+  process.env.ALLOW_SEARCH_INDEXING = "true";
 });
 
 describe("sitemap", () => {
@@ -49,6 +50,12 @@ describe("sitemap", () => {
     const urls = (await sitemap()).map((entry) => entry.url);
     expect(new Set(urls).size).toBe(urls.length);
   });
+
+  it("is empty while indexing is off (the default), without even querying Sanity", async () => {
+    delete process.env.ALLOW_SEARCH_INDEXING;
+    expect(await sitemap()).toEqual([]);
+    expect(getPublishedPostIndexMock).not.toHaveBeenCalled();
+  });
 });
 
 describe("robots", () => {
@@ -57,6 +64,13 @@ describe("robots", () => {
       rules: { userAgent: "*", allow: "/", disallow: ["/studio", "/staff", "/api"] },
       sitemap: "https://example.test/sitemap.xml",
     });
+  });
+
+  it("while indexing is off: still allows crawling (so Google can see the noindex header) but advertises no sitemap", () => {
+    delete process.env.ALLOW_SEARCH_INDEXING;
+    const result = robots();
+    expect(result).not.toHaveProperty("sitemap");
+    expect(result.rules).toEqual({ userAgent: "*", allow: "/", disallow: ["/studio", "/staff", "/api"] });
   });
 });
 

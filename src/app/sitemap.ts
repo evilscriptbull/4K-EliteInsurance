@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/config/site";
+import { searchIndexingEnabled } from "@/lib/config/indexing";
 import { landingPages } from "@/lib/config/landing-pages";
 import { quoteFormFamilies } from "@/lib/config/quote-forms";
 import { getPublishedPostIndex } from "@/lib/sanity/queries";
@@ -17,6 +18,10 @@ const STATIC_PATHS = ["/", "/about", "/contact", "/claims", "/reviews", "/quote"
  * /studio, /api) plus the noindex /design pages.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Empty while indexing is off (src/lib/config/indexing.ts): listing URLs
+  // that every response marks noindex would be contradictory.
+  if (!searchIndexingEnabled()) return [];
+
   const base = siteUrl();
   const posts = await getPublishedPostIndex();
 
