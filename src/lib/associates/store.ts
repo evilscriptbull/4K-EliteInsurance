@@ -8,6 +8,8 @@ export interface Associate {
   email: string;
   active: boolean;
   passwordSetAt: Date | null;
+  /** A flag only for now -- nothing enforces "admin" yet (see schema.ts). */
+  role: "associate" | "admin";
 }
 
 /**

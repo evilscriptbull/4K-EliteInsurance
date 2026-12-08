@@ -9,6 +9,7 @@ const activeAssociate: Associate = {
   email: "jane@example.com",
   active: true,
   passwordSetAt: null,
+  role: "associate",
 };
 
 function fakeAdmin(getUserResult: { data: { user: { id: string } | null }; error: unknown }) {
@@ -77,5 +78,25 @@ describe("verifyStaffRequest", () => {
       expect(result.userId).toBe("user-1");
       expect(result.associate).toEqual(activeAssociate);
     }
+  });
+
+  it("carries the role through but grants admins nothing extra yet (the role is a flag only)", async () => {
+    const admin: Associate = { ...activeAssociate, id: "admin-1", role: "admin" };
+    const result = await verifyStaffRequest(request("token"), {
+      getSupabaseAdminClient: fakeAdmin({ data: { user: { id: "admin-1" } }, error: null }),
+      getAssociate: async () => admin,
+    });
+    expect("error" in result).toBe(false);
+    if (!("error" in result)) expect(result.associate.role).toBe("admin");
+  });
+
+  it("still rejects an inactive admin -- the role never bypasses the active check", async () => {
+    const inactiveAdmin: Associate = { ...activeAssociate, role: "admin", active: false };
+    const result = await verifyStaffRequest(request("token"), {
+      getSupabaseAdminClient: fakeAdmin({ data: { user: { id: "user-1" } }, error: null }),
+      getAssociate: async () => inactiveAdmin,
+    });
+    expect("error" in result).toBe(true);
+    if ("error" in result) expect(result.error.status).toBe(403);
   });
 });

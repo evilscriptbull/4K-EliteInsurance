@@ -26,15 +26,17 @@ process.loadEnvFile(path.join(path.dirname(fileURLToPath(import.meta.url)), ".."
 import { createClient } from "@supabase/supabase-js";
 import postgres from "postgres";
 
+// `role` is "admin" or "associate" (a flag only for now -- nothing enforces
+// it yet, see the associates table comment in src/lib/db/schema.ts).
 const roster = [
-  { name: "Chaz Goodin", email: "cgoodin@eliteinsgroup.org" },
-  { name: "Stephanie Goodin", email: "sgoodin@eliteinsgroup.org" },
-  { name: "Lori Wright", email: "lwright@eliteinsgroup.org" },
-  { name: "Wes Mutta", email: "wmutta@eliteinsgroup.org" },
-  { name: "Kyle Arnold", email: "karnold@eliteinsgroup.org" },
-  { name: "Tyler Moore", email: "tmoore@eliteinsgroup.org" },
-  { name: "Taylor Kitts", email: "tkitts@eliteinsgroup.org" },
-  { name: "Angela Mattson", email: "amattson@eliteinsgroup.org" },
+  { name: "Chaz Goodin", email: "cgoodin@eliteinsgroup.org", role: "admin" },
+  { name: "Stephanie Goodin", email: "sgoodin@eliteinsgroup.org", role: "associate" },
+  { name: "Lori Wright", email: "lwright@eliteinsgroup.org", role: "associate" },
+  { name: "Wes Mutta", email: "wmutta@eliteinsgroup.org", role: "associate" },
+  { name: "Kyle Arnold", email: "karnold@eliteinsgroup.org", role: "associate" },
+  { name: "Tyler Moore", email: "tmoore@eliteinsgroup.org", role: "associate" },
+  { name: "Taylor Kitts", email: "tkitts@eliteinsgroup.org", role: "associate" },
+  { name: "Angela Mattson", email: "amattson@eliteinsgroup.org", role: "associate" },
 ];
 
 const requestedEmails = process.argv.slice(2);
@@ -121,9 +123,9 @@ for (const person of targets) {
   console.log(`[associates] Invited ${person.name} <${person.email}> (${data.user.id}). They'll enter their code at ${joinUrl}.`);
 
   await sql`
-    insert into associates (id, name, email, active)
-    values (${data.user.id}, ${person.name}, ${person.email}, true)
-    on conflict (id) do update set name = excluded.name, email = excluded.email, active = true
+    insert into associates (id, name, email, active, role)
+    values (${data.user.id}, ${person.name}, ${person.email}, true, ${person.role})
+    on conflict (id) do update set name = excluded.name, email = excluded.email, active = true, role = excluded.role
   `;
 }
 

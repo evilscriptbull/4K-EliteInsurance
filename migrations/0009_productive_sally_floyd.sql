@@ -1,0 +1,1 @@
+ALTER TABLE "associates" ADD COLUMN "role" text DEFAULT 'associate' NOT NULL;
