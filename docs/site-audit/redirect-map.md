@@ -20,7 +20,7 @@ Rule from `docs/sitemap-mvp.md`: every URL currently indexed gets an explicit 30
 
 ## Alias domain
 
-`eliteinsurancegroup.org` — same Squarespace account, not separate content. Decide: keep as a redirect-to-primary alias domain post-launch, or drop entirely. Needs a DNS decision, not a per-page redirect.
+**Decided 2026-12-08.** The new primary domain is `eliteinsurancegroupusa.com`. The two retired domains — `eliteinsuranceknoxville.com` (the live Squarespace site's domain) and `eliteinsurancegroup.org` (same Squarespace account) — stay registered and redirect to it, `www.` forms included. The "New URL" column above is relative to the new primary host. Redirects are **single-hop** (`src/lib/config/redirects.ts`): an old host plus an old path goes straight to its final new path (e.g. `eliteinsuranceknoxville.com/elite-insurance-blog/indexeduniversallife` -> `eliteinsurancegroupusa.com/blog/key-to-tax-free-retirement-indexed-universal-life`), and any other path keeps its path and query string. Next emits these as 308, which Google treats as permanent. They only take effect once those domains are pointed at the Vercel project.
 
 ## Not part of the redirect map
 

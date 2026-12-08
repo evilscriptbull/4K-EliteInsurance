@@ -11,11 +11,14 @@ export const agency = {
   // (not necessarily agency founding year) — confirm exact founding year
   // during audit rather than inferring one.
   yearsInBusinessClaim: "over 25 years",
-  primaryDomain: "eliteinsuranceknoxville.com",
-  // eliteinsurancegroup.org is an alias domain on the same Squarespace
-  // account (confirmed via canonical tags during the Phase 0 crawl) — not a
-  // separate site. Decide its DNS/redirect treatment post-rebuild.
-  aliasDomains: ["eliteinsurancegroup.org"],
+  // Registered via Vercel 2026-12-08. Moved here from eliteinsuranceknoxville.com.
+  primaryDomain: "eliteinsurancegroupusa.com",
+  // Retired domains: kept registered forever and redirected to primaryDomain
+  // in one hop (src/lib/config/redirects.ts) so their indexed URLs and links
+  // keep passing equity. eliteinsuranceknoxville.com was the live Squarespace
+  // site's domain; eliteinsurancegroup.org (2010) was an alias on that same
+  // Squarespace account (confirmed via canonical tags during the Phase 0 crawl).
+  aliasDomains: ["eliteinsuranceknoxville.com", "eliteinsurancegroup.org"],
   phone: "+18656875140",
   phoneDisplay: "(865) 687-5140",
   email: "service@eliteinsgroup.org",
