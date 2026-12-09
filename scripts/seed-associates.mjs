@@ -87,6 +87,10 @@ if (listError) throw listError;
 
 for (const person of targets) {
   const existing = existingUsersPage.users.find((u) => u.email === person.email);
+  // Set when a stale invite is cleared below: the associates row and any
+  // chats they claimed still carry the deleted auth user's id (no FK, so
+  // nothing cascades) and have to follow the replacement id.
+  let staleId = null;
 
   // Whether to skip is decided from OUR OWN password_set_at column, never
   // Supabase's email_confirmed_at/last_sign_in_at — those get set the
@@ -112,6 +116,7 @@ for (const person of targets) {
       console.error(`[associates] Couldn't clear ${person.email}'s stale invite:`, deleteError.message);
       continue;
     }
+    staleId = existing.id;
     console.log(`[associates] Cleared ${person.name}'s never-completed invite.`);
   }
 
@@ -127,6 +132,13 @@ for (const person of targets) {
     values (${data.user.id}, ${person.name}, ${person.email}, true, ${person.role})
     on conflict (id) do update set name = excluded.name, email = excluded.email, active = true, role = excluded.role
   `;
+
+  if (staleId) {
+    await sql.begin(async (tx) => {
+      await tx`update conversations set claimed_by = ${data.user.id} where claimed_by = ${staleId}`;
+      await tx`delete from associates where id = ${staleId}`;
+    });
+  }
 }
 
 await sql.end();
