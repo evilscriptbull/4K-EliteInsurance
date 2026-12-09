@@ -117,6 +117,11 @@ export const contactMessages = pgTable("contact_messages", {
  * /api/staff/complete-setup once /staff/set-password's updateUser() call
  * actually succeeds — see that route for why this can't be trusted from
  * Supabase's own metadata.
+ *
+ * `role` is a flag only (added 2026-12-08): "admin" marks an associate who
+ * should get elevated privileges, but NOTHING enforces it yet -- every
+ * active associate still has identical access (see verifyStaffRequest).
+ * What admin unlocks is a later, deliberate decision.
  */
 export const associates = pgTable("associates", {
   id: uuid("id").primaryKey(),
@@ -124,6 +129,7 @@ export const associates = pgTable("associates", {
   email: text("email").notNull(),
   active: boolean("active").notNull().default(true),
   passwordSetAt: timestamp("password_set_at", { withTimezone: true }),
+  role: text("role").$type<"associate" | "admin">().notNull().default("associate"),
 });
 
 /**

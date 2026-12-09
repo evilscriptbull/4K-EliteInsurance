@@ -172,6 +172,8 @@ A full review of the live-chat/staff-dashboard code (`tasks/todo.md`, 2026-09-24
 
 Not yet done (tracked in `tasks/todo.md` Phase 1+): the `answer` route now stores and checks `currentStepId` server-side rather than trusting the client's submitted step, `claimConversation()` requires `status = "in-progress"`, and the finalize-on-complete path is wrapped in try/catch so a schema mismatch returns a handled error instead of an uncaught 500 — all landed alongside the access-model work above since they were part of the same Phase 0 pass. The page-load staff SMS on `/api/scripted-chat/start` was removed with nothing replacing it yet; Phase 3 re-adds a smarter "ping on the first answer" version.
 
+- **Roles (2026-12-08): a flag only, nothing enforced.** `associates.role` is `"associate"` (default) or `"admin"` (migration `0009`); `Associate.role` is available wherever `verifyStaffRequest()` returns the associate. Chaz is the first admin (`scripts/seed-associates.mjs` roster is the source of truth for roles). **Every active associate still has identical access** — an admin gets nothing extra, and an *inactive* admin is still rejected (tested). Candidate admin capabilities not yet built: manage associates from a dashboard page instead of the seed script, reassign any lead / force-release any claimed chat, and an admin-only weekly-report page. Deciding what "admin" unlocks is an open product decision.
+
 ## Agent Brief (internal LLM use)
 
 An internal, staff-only pre-call brief generated server-side the moment any Lead is created (chat or static form) — never shown to the customer. Replaces the old one-line staff SMS with a real summary: what the customer wants, how urgent it is, what's missing, what to ask on the call, and what to cross-sell.
